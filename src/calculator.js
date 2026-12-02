@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Operacoes suportadas: adicao (+), subtracao (-), multiplicacao (*) e divisao (/).
+// Operacoes suportadas: adicao (+), subtracao (-), multiplicacao (*), divisao (/), modulo (%), potencia (**) e raiz quadrada (sqrt).
 function addition(first, second) {
   return first + second;
 }
@@ -20,33 +20,64 @@ function division(first, second) {
   return first / second;
 }
 
+function modulo(a, b) {
+  if (b === 0) {
+    throw new RangeError('Erro: modulo por zero nao e permitido.');
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new RangeError('Erro: raiz quadrada de numero negativo nao e permitida.');
+  }
+  return Math.sqrt(n);
+}
+
 const operations = new Map([
   ['+', addition],
   ['-', subtraction],
   ['*', multiplication],
   ['/', division],
+  ['%', modulo],
+  ['**', power],
+  ['sqrt', (n) => squareRoot(n)],
 ]);
 
 function runCalculator(args = process.argv.slice(2)) {
+  const usage = 'Uso: node src/calculator.js <numero> <operacao: + | - | * | / | % | **> <numero> | node src/calculator.js <numero> sqrt';
   const [firstOperandInput, operator, secondOperandInput, ...extraArguments] = args;
-  const usage = 'Uso: node src/calculator.js <numero> <operacao: + | - | * | /> <numero>';
 
-  if (!firstOperandInput || !operator || !secondOperandInput || extraArguments.length > 0) {
+  if (!firstOperandInput || !operator) {
+    throw new Error(usage);
+  }
+
+  if (operator === 'sqrt') {
+    if (secondOperandInput || extraArguments.length > 0) {
+      throw new Error(usage);
+    }
+  } else if (!secondOperandInput || extraArguments.length > 0) {
     throw new Error(usage);
   }
 
   if (!operations.has(operator)) {
-    throw new Error(`Operacao invalida: ${operator}. Use +, -, * ou /.`);
+    throw new Error(`Operacao invalida: ${operator}. Use +, -, *, /, %, ** ou sqrt.`);
   }
 
   const firstOperand = Number(firstOperandInput);
-  const secondOperand = Number(secondOperandInput);
+  const secondOperand = operator === 'sqrt' ? undefined : Number(secondOperandInput);
 
-  if (!Number.isFinite(firstOperand) || !Number.isFinite(secondOperand)) {
-    throw new Error('Operandos invalidos: informe dois numeros finitos.');
+  if (!Number.isFinite(firstOperand) || (operator !== 'sqrt' && !Number.isFinite(secondOperand))) {
+    throw new Error('Operandos invalidos: informe numeros finitos.');
   }
 
-  return operations.get(operator)(firstOperand, secondOperand);
+  return operator === 'sqrt'
+    ? squareRoot(firstOperand)
+    : operations.get(operator)(firstOperand, secondOperand);
 }
 
 if (require.main === module) {
@@ -63,5 +94,8 @@ module.exports = {
   subtraction,
   multiplication,
   division,
+  modulo,
+  power,
+  squareRoot,
   runCalculator,
 };

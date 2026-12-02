@@ -3,6 +3,9 @@ const {
   subtraction,
   multiplication,
   division,
+  modulo,
+  power,
+  squareRoot,
   runCalculator,
 } = require('../calculator');
 
@@ -76,18 +79,76 @@ describe('division', () => {
   });
 });
 
+describe('modulo', () => {
+  test('calcula o exemplo da imagem: 5 % 2', () => {
+    expect(modulo(5, 2)).toBe(1);
+  });
+
+  test('retorna o resto da divisao', () => {
+    expect(modulo(10, 3)).toBe(1);
+    expect(modulo(-10, 3)).toBe(-1);
+  });
+
+  test('retorna zero quando a divisao e exata', () => {
+    expect(modulo(12, 4)).toBe(0);
+  });
+
+  test('lanca erro quando o divisor e zero', () => {
+    expect(() => modulo(10, 0)).toThrow(RangeError);
+    expect(() => modulo(10, 0)).toThrow('Erro: modulo por zero nao e permitido.');
+  });
+});
+
+describe('power', () => {
+  test('calcula o exemplo da imagem: 2 elevado a 3', () => {
+    expect(power(2, 3)).toBe(8);
+  });
+
+  test('eleva uma base a um expoente inteiro', () => {
+    expect(power(2, 3)).toBe(8);
+    expect(power(5, 0)).toBe(1);
+  });
+
+  test('suporta expoentes negativos e fracionarios', () => {
+    expect(power(2, -2)).toBe(0.25);
+    expect(power(9, 0.5)).toBe(3);
+  });
+});
+
+describe('squareRoot', () => {
+  test('calcula o exemplo da imagem: raiz quadrada de 16', () => {
+    expect(squareRoot(16)).toBe(4);
+  });
+
+  test('retorna a raiz quadrada de numeros nao negativos', () => {
+    expect(squareRoot(9)).toBe(3);
+    expect(squareRoot(0)).toBe(0);
+    expect(squareRoot(2)).toBeCloseTo(Math.sqrt(2));
+  });
+
+  test('lanca erro para numeros negativos', () => {
+    expect(() => squareRoot(-1)).toThrow(RangeError);
+    expect(() => squareRoot(-1)).toThrow('Erro: raiz quadrada de numero negativo nao e permitida.');
+  });
+});
+
 describe('runCalculator', () => {
   test.each([
     [['2', '+', '3'], 5],
     [['10', '-', '4'], 6],
     [['45', '*', '2'], 90],
     [['20', '/', '5'], 4],
+    [['5', '%', '2'], 1],
+    [['10', '%', '3'], 1],
+    [['2', '**', '3'], 8],
+    [['16', 'sqrt'], 4],
+    [['9', 'sqrt'], 3],
   ])('executa a operacao %j', (args, expected) => {
     expect(runCalculator(args)).toBe(expected);
   });
 
   test('rejeita operacao invalida', () => {
-    expect(() => runCalculator(['2', '%', '3'])).toThrow('Operacao invalida');
+    expect(() => runCalculator(['2', '^', '3'])).toThrow('Operacao invalida');
   });
 
   test('rejeita operandos nao numericos', () => {
@@ -101,5 +162,13 @@ describe('runCalculator', () => {
 
   test('rejeita divisao por zero no fluxo do CLI', () => {
     expect(() => runCalculator(['10', '/', '0'])).toThrow('divisao por zero');
+  });
+
+  test('rejeita modulo por zero no fluxo do CLI', () => {
+    expect(() => runCalculator(['10', '%', '0'])).toThrow('modulo por zero');
+  });
+
+  test('rejeita raiz quadrada negativa no fluxo do CLI', () => {
+    expect(() => runCalculator(['-9', 'sqrt'])).toThrow('numero negativo');
   });
 });
